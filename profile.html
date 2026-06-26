@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moj profil — CryptoTracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">⬡ CryptoTracker</a>
+      <nav class="nav-links-main">
+        <a href="index.html" class="nav-link">Tržište</a>
+        <a href="about.html" class="nav-link">O nama</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      <div id="auth-header"></div>
+    </div>
+  </header>
+
+
+  <div class="page-wrap">
+    <h1 class="page-title">Moj profil</h1>
+    <p class="page-sub">Pregled vašeg naloga i statistike trgovanja</p>
+
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar"></div>
+      <div>
+        <div class="profile-info-name" id="profile-username"></div>
+        <div class="profile-info-email" id="profile-email"></div>
+        <div class="profile-info-joined" id="profile-joined"></div>
+      </div>
+    </div>
+
+    <div class="portfolio-summary">
+      <div class="summary-card">
+        <div class="s-label">Balans</div>
+        <div class="s-value" id="stat-balance">—</div>
+        <div class="s-sub">Dostupna sredstva za trgovanje</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-label">Ukupno uloženo</div>
+        <div class="s-value" id="stat-invested">—</div>
+        <div class="s-sub">U otvorenim pozicijama</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-label">Kriptovalute u portfoliju</div>
+        <div class="s-value" id="stat-holdings">—</div>
+        <div class="s-sub"><a href="portfolio.html" style="color: var(--accent);">Vidi portfolio →</a></div>
+      </div>
+      <div class="summary-card">
+        <div class="s-label">Favoriti</div>
+        <div class="s-value" id="stat-favorites">—</div>
+        <div class="s-sub"><a href="index.html" style="color: var(--accent);">Vidi tržište →</a></div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Podešavanja naloga</h3>
+
+      <div class="form-error" id="form-error"></div>
+      <div class="form-success" id="form-success"></div>
+
+      <form id="settings-form">
+        <div class="form-group">
+          <label for="settings-email">Email</label>
+          <input type="email" id="settings-email" required />
+        </div>
+
+        <div class="settings-row">
+          <div class="form-group">
+            <label for="settings-new-password">Nova lozinka</label>
+            <input type="password" id="settings-new-password" placeholder="Ostavite prazno ako ne menjate" autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label for="settings-confirm-password">Potvrdi novu lozinku</label>
+            <input type="password" id="settings-confirm-password" placeholder="Ponovite novu lozinku" autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="settings-current-password">Trenutna lozinka</label>
+          <input type="password" id="settings-current-password" placeholder="Potrebna za potvrdu izmena" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="btn-submit">Sačuvaj izmene</button>
+      </form>
+    </div>
+
+    <div class="settings-card">
+      <h3>Nalog</h3>
+
+      <div class="danger-zone">
+        <p>Resetovanjem se balans vraća na $10,000 i briše se ceo portfolio. Favoriti se ne brišu.</p>
+        <button type="button" class="btn-sell-sm" id="reset-btn">🔄 Resetuj demo nalog</button>
+      </div>
+
+      <div class="danger-zone">
+        <p>Odjavite se sa svog naloga na ovom uređaju.</p>
+        <button type="button" class="btn-secondary" onclick="logoutUser()">Odjava</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">⬡ CryptoTracker</div>
+      <div class="footer-links">
+        <a href="index.html">Tržište</a>
+        <a href="about.html">O nama</a>
+        <a href="login.html">Prijava</a>
+        <a href="register.html">Registracija</a>
+      </div>
+      <div class="footer-copy">© 2026 CryptoTracker · Student projekat · Web dizajn</div>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+   
+    function loadTheme() {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light") {
+        document.body.classList.add("light");
+      }
+      updateThemeButton();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      if (document.body.classList.contains("light")) {
+        localStorage.setItem("theme", "light");
+      } else {
+        localStorage.setItem("theme", "dark");
+      }
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      var btn = document.getElementById("theme-btn");
+      if (!btn) return;
+      btn.textContent = document.body.classList.contains("light") ? "🌙" : "☀️";
+    }
+
+    loadTheme();
+    renderAuthHeader();
+
+   
+    var user = getCurrentUser();
+    if (!user) {
+      window.location.href = "login.html";
+    }
+
+ 
+    if (user) {
+      document.getElementById("profile-avatar").textContent = user.username.charAt(0).toUpperCase();
+      document.getElementById("profile-username").textContent = user.username;
+      document.getElementById("profile-email").textContent = user.email;
+      document.getElementById("profile-joined").textContent = "Član od " + user.joined;
+
+      document.getElementById("stat-balance").textContent =
+        "$" + user.balance.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+      document.getElementById("stat-holdings").textContent =
+        Object.keys(user.portfolio).length;
+
+      document.getElementById("stat-favorites").textContent =
+        user.favorites.length;
+
+      var totalInvested = 0;
+      for (var coinId in user.portfolio) {
+        totalInvested += user.portfolio[coinId].invested;
+      }
+      document.getElementById("stat-invested").textContent =
+        "$" + totalInvested.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+      document.getElementById("settings-email").value = user.email;
+    }
+
+  
+    document.getElementById("settings-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      var errorBox = document.getElementById("form-error");
+      var successBox = document.getElementById("form-success");
+      errorBox.style.display = "none";
+      successBox.style.display = "none";
+
+      var newEmail = document.getElementById("settings-email").value.trim();
+      var currentPassword = document.getElementById("settings-current-password").value;
+      var newPassword = document.getElementById("settings-new-password").value;
+      var confirmPassword = document.getElementById("settings-confirm-password").value;
+
+      if (currentPassword !== user.password) {
+        errorBox.textContent = "Trenutna lozinka nije ispravna.";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      if (newPassword || confirmPassword) {
+        if (newPassword.length < 6) {
+          errorBox.textContent = "Nova lozinka mora imati najmanje 6 karaktera.";
+          errorBox.style.display = "block";
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          errorBox.textContent = "Nove lozinke se ne poklapaju.";
+          errorBox.style.display = "block";
+          return;
+        }
+        user.password = newPassword;
+      }
+
+      user.email = newEmail;
+      saveCurrentUser(user);
+
+      successBox.textContent = "✅ Izmene su sačuvane.";
+      successBox.style.display = "block";
+
+      document.getElementById("settings-current-password").value = "";
+      document.getElementById("settings-new-password").value = "";
+      document.getElementById("settings-confirm-password").value = "";
+    });
+
+   
+    document.getElementById("reset-btn").addEventListener("click", function() {
+      var ok = confirm("Da li sigurno želite da resetujete nalog? Balans će se vratiti na $10,000 a portfolio će biti obrišan.");
+      if (!ok) return;
+
+      user.balance = 10000;
+      user.portfolio = {};
+      saveCurrentUser(user);
+
+      alert("Nalog je resetovan.");
+      location.reload();
+    });
+  </script>
+</body>
+</html>

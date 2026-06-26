@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prijava — CryptoTracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">⬡ CryptoTracker</a>
+      <nav class="nav-links-main">
+        <a href="index.html" class="nav-link">Tržište</a>
+        <a href="about.html" class="nav-link">O nama</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      <div id="auth-header"></div>
+    </div>
+  </header>
+
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="auth-logo">⬡ CryptoTracker</div>
+      <div class="auth-sub">Prijavite se na svoj demo nalog</div>
+
+      <h1 class="auth-title">Prijava</h1>
+
+      <div class="form-error" id="form-error"></div>
+      <div class="form-success" id="form-success"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">Korisničko ime</label>
+          <input type="text" id="login-username" placeholder="Vaše korisničko ime" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Lozinka</label>
+          <input type="password" id="login-password" placeholder="Vaša lozinka" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="btn-submit">Prijavi se</button>
+      </form>
+
+      <div class="auth-switch">
+        Nemate nalog? <a href="register.html">Registrujte se</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">⬡ CryptoTracker</div>
+      <div class="footer-links">
+        <a href="index.html">Tržište</a>
+        <a href="about.html">O nama</a>
+        <a href="login.html">Prijava</a>
+        <a href="register.html">Registracija</a>
+      </div>
+      <div class="footer-copy">© 2026 CryptoTracker · Student projekat · Web dizajn</div>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+   
+    function loadTheme() {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light") {
+        document.body.classList.add("light");
+      }
+      updateThemeButton();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      if (document.body.classList.contains("light")) {
+        localStorage.setItem("theme", "light");
+      } else {
+        localStorage.setItem("theme", "dark");
+      }
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      var btn = document.getElementById("theme-btn");
+      if (!btn) return;
+      btn.textContent = document.body.classList.contains("light") ? "🌙" : "☀️";
+    }
+
+    loadTheme();
+    renderAuthHeader();
+
+   
+    if (getCurrentUser()) {
+      window.location.href = "index.html";
+    }
+
+  
+    document.getElementById("login-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      var username = document.getElementById("login-username").value.trim();
+      var password = document.getElementById("login-password").value;
+
+      var errorBox = document.getElementById("form-error");
+      errorBox.style.display = "none";
+
+      var result = loginUser(username, password);
+
+      if (!result.ok) {
+        errorBox.textContent = result.msg;
+        errorBox.style.display = "block";
+        return;
+      }
+
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Tracker — Detalji</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="coin.css" />
+</head>
+<body>
+
+   <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">⬡ CryptoTracker</a>
+      <nav class="nav-links-main">
+        <a href="index.html" class="nav-link">Tržište</a>
+        <a href="about.html" class="nav-link">O nama</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      <div id="auth-header"></div>
+    </div>
+  </header>
+
+<div class="market-bar">
+    <div class="market-bar-item">
+      <span class="market-bar-dot"></span>
+      <span>Live podaci</span>
+    </div>
+    <div class="market-bar-item">
+      <span>Tržište:</span>
+      <strong>Top 20 kriptovaluta</strong>
+    </div>
+    <div class="market-bar-item">
+      <span>Izvor:</span>
+      <strong>CoinGecko API</strong>
+    </div>
+    <div class="market-bar-item">
+      <span>Valuta:</span>
+      <strong>USD $</strong>
+    </div>
+  </div>
+
+  <div id="page-loading">
+    <div class="spinner"></div>
+    <p>Učitavanje podataka...</p>
+  </div>
+
+  <div id="coin-page" style="display:none;">
+
+    <section class="coin-hero">
+      <div class="hero-left">
+        <img id="coin-img" src="" alt="" />
+        <div>
+          <h1 id="coin-name"></h1>
+          <span id="coin-symbol-badge"></span>
+          <div id="coin-categories"></div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-price" id="coin-price"></div>
+        <div id="coin-change-badge"></div>
+        <div class="hero-updated" id="coin-updated"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Tržišne statistike</h2>
+      <div class="stats-grid" id="stats-grid">
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="chart-header">
+        <h2 class="section-title"> Kretanje cene</h2>
+        <div class="chart-btns">
+          <button class="chart-btn active" onclick="loadChart(7, this)">7D</button>
+          <button class="chart-btn" onclick="loadChart(30, this)">30D</button>
+          <button class="chart-btn" onclick="loadChart(90, this)">90D</button>
+          <button class="chart-btn" onclick="loadChart(365, this)">1G</button>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="price-chart"></canvas>
+      </div>
+    </section>
+
+
+    <section class="trade-panel" id="trade-panel">
+      <div class="trade-tabs">
+        <button class="trade-tab active-buy" id="tab-buy" onclick="switchTab('buy')">📈 Kupi</button>
+        <button class="trade-tab" id="tab-sell" onclick="switchTab('sell')">📉 Prodaj</button>
+      </div>
+
+      <div id="trade-buy">
+        <div class="trade-info-row">
+          <span>Trenutna cena</span>
+          <strong id="tp-price">—</strong>
+        </div>
+        <div class="trade-info-row">
+          <span>Dostupan balans</span>
+          <strong id="tp-balance">—</strong>
+        </div>
+        <div class="form-group">
+          <label for="tp-buy-amount">Iznos u USD ($)</label>
+          <input type="number" id="tp-buy-amount" placeholder="npr. 200" step="any" min="0" />
+        </div>
+        <div class="trade-estimate" id="tp-buy-estimate"></div>
+        <div class="form-error" id="tp-buy-error"></div>
+        <button class="trade-btn-buy" onclick="tradeBuy()">✓ Kupi</button>
+        <div class="trade-success" id="tp-buy-success"></div>
+      </div>
+
+      <div id="trade-sell" style="display:none;">
+        <div class="trade-info-row">
+          <span>Trenutna cena</span>
+          <strong id="ts-price">—</strong>
+        </div>
+        <div class="trade-info-row">
+          <span>U posjedu (vrednost)</span>
+          <strong id="ts-holding">—</strong>
+        </div>
+        <div class="form-group">
+          <label for="tp-sell-amount">Iznos za prodaju u USD ($)</label>
+          <input type="number" id="tp-sell-amount" placeholder="npr. 200" step="any" min="0" />
+        </div>
+        <div class="trade-estimate" id="tp-sell-estimate"></div>
+        <div class="form-error" id="tp-sell-error"></div>
+        <button class="trade-btn-sell" onclick="tradeSell()">✓ Prodaj</button>
+        <div class="trade-success" id="tp-sell-success"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Developer aktivnost</h2>
+      <div class="info-list" id="developer-list">
+      </div>
+    </section>
+
+
+    <section class="section">
+      <h2 class="section-title">Korisni linkovi</h2>
+      <div class="links-grid" id="links-grid">
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">O valuti</h2>
+      <div class="description-box" id="coin-description">
+
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    Crypto Tracker &nbsp;·&nbsp; Podaci: CoinGecko API &nbsp;·&nbsp; Student projekat, Web dizajn
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    requireAuth();
+    renderAuthHeader();
+  </script>
+  <script src="coin.js"></script>
+</body>
+</html>

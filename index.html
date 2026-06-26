@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">⬡ CryptoTracker</a>
+      <nav class="nav-links-main">
+        <a href="index.html" class="nav-link active">Tržište</a>
+        <a href="about.html" class="nav-link">O nama</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      <div id="auth-header"></div>
+    </div>
+  </header>
+
+  <div class="market-bar">
+    <div class="market-bar-item"><span class="market-bar-dot"></span><span>Live podaci</span></div>
+    <div class="market-bar-item"><span>Tržište:</span><strong>Top 20 kriptovaluta</strong></div>
+    <div class="market-bar-item"><span>Izvor:</span><strong>CoinGecko API</strong></div>
+    <div class="market-bar-item"><span>Valuta:</span><strong>USD $</strong></div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge"><span>●</span> Live tržišni podaci</div>
+      <h1 class="hero-title">Prati kripto<br/><span class="hero-accent">u realnom vremenu</span></h1>
+      <p class="hero-sub">Top 20 kriptovaluta, live cene, grafici i portfolio praćenje — sve na jednom mestu. Besplatno.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn-primary">Kreiraj nalog</a>
+        <a href="about.html" class="btn-secondary">Saznaj više</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="ticker-wrap">
+        <div class="ticker-track" id="ticker-track"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stats-bar-item">
+      <span class="stats-label">Ukupna tržišna kap.</span>
+      <span class="stats-value" id="total-mcap">—</span>
+    </div>
+    <div class="stats-bar-item">
+      <span class="stats-label">24h Volumen</span>
+      <span class="stats-value" id="total-vol">—</span>
+    </div>
+    <div class="stats-bar-item">
+      <span class="stats-label">BTC Dominacija</span>
+      <span class="stats-value" id="btc-dom">—</span>
+    </div>
+  </div>
+
+  <div class="market-section">
+    <div class="market-header">
+      <h2 class="market-title">Tržišni pregled</h2>
+      <div class="market-controls">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Pretraži kriptovalutu..." oninput="filterCoins()" />
+        </div>
+        <button class="filter-btn active" onclick="setFilter('all', this)">Sve</button>
+        <button class="filter-btn" onclick="setFilter('gainers', this)"> Rast</button>
+        <button class="filter-btn" onclick="setFilter('losers', this)"> Pad</button>
+        <button class="filter-btn" onclick="setFilter('favorites', this)">★ Favoriti</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="coins-table">
+        <thead>
+          <tr>
+            <th class="th-rank">#</th>
+            <th class="th-name">Naziv</th>
+            <th>Cena</th>
+            <th>24h %</th>
+            <th class="th-mcap">Tržišna kap.</th>
+            <th class="th-vol">Volumen (24h)</th>
+            <th class="th-supply">Opticaj</th>
+            <th class="th-fav">★</th>
+            <th class="th-buy">Kupi</th>
+          </tr>
+        </thead>
+        <tbody id="coins-tbody">
+          <tr><td colspan="9" class="table-loading">Učitavanje podataka...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Crypto Tracker &nbsp;·&nbsp; Podaci: CoinGecko API &nbsp;·&nbsp; Student projekat, Web dizajn
+  </footer>
+
+  <div class="buy-modal-overlay" id="buy-modal-overlay">
+    <div class="buy-modal">
+      <button class="close-buy" onclick="closeBuyModal()">✕</button>
+      <div class="buy-modal-header">
+        <img id="bm-img" src="" alt="" />
+        <div>
+          <h3 id="bm-name"></h3>
+          <div class="buy-modal-price" id="bm-price-label"></div>
+        </div>
+      </div>
+      <div class="buy-modal-balance">
+        <span>Dostupan balans</span>
+        <span id="bm-balance">—</span>
+      </div>
+      <div class="form-group">
+        <label for="bm-amount">Iznos u USD ($)</label>
+        <input type="number" id="bm-amount" placeholder="npr. 500" step="any" min="0" />
+      </div>
+      <div class="trade-estimate" id="bm-estimate"></div>
+      <div class="form-error" id="bm-error"></div>
+      <div class="trade-success" id="bm-success"></div>
+      <button class="btn-submit" id="bm-confirm-btn" onclick="confirmBuy()">✓ Kupi</button>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+  <script src="script.js"></script>
+</body>
+</html>

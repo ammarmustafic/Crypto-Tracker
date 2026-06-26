@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — CryptoTracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">⬡ CryptoTracker</a>
+      <nav class="nav-links-main">
+        <a href="index.html" class="nav-link">Tržište</a>
+        <a href="about.html" class="nav-link">O nama</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      <div id="auth-header"></div>
+    </div>
+  </header>
+
+  <div class="market-bar">
+    <div class="market-bar-item">
+      <span class="market-bar-dot"></span>
+      <span>Live podaci</span>
+    </div>
+    <div class="market-bar-item">
+      <span>Tržište:</span>
+      <strong>Top 20 kriptovaluta</strong>
+    </div>
+    <div class="market-bar-item">
+      <span>Izvor:</span>
+      <strong>CoinGecko API</strong>
+    </div>
+    <div class="market-bar-item">
+      <span>Valuta:</span>
+      <strong>USD $</strong>
+    </div>
+  </div>
+
+  <div class="page-wrap" id="portfolio-page">
+
+    <div class="page-title">Moj Portfolio</div>
+    <div class="page-sub">Pregled tvojih ulaganja i virtuelnog balansa</div>
+
+    <div class="portfolio-summary">
+      <div class="summary-card">
+        <div class="s-label">Dostupan balans</div>
+        <div class="s-value" id="summary-balance">—</div>
+        <div class="s-sub">Virtuelni USD</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-label">Vrednost portfolia</div>
+        <div class="s-value" id="summary-value">—</div>
+        <div class="s-sub">Po trenutnim cenama</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-label">Ukupno uloženo</div>
+        <div class="s-value" id="summary-invested">—</div>
+        <div class="s-sub">Ukupna kupovina</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-label">Prinos (P&L)</div>
+        <div class="s-value" id="summary-pnl">—</div>
+        <div class="s-sub" id="summary-pnl-pct">—</div>
+      </div>
+    </div>
+
+    <div class="portfolio-table-wrap">
+      <h3>Moje kriptovalute</h3>
+      <table class="portfolio-table">
+        <thead>
+          <tr>
+            <th>Naziv</th>
+            <th>Količina</th>
+            <th>Prosečna kupovina</th>
+            <th>Trenutna cena</th>
+            <th>Vrednost</th>
+            <th>P&L</th>
+            <th>Akcija</th>
+          </tr>
+        </thead>
+        <tbody id="portfolio-tbody">
+          <tr>
+            <td colspan="7" class="table-loading">Učitavanje...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="portfolio-table-wrap" style="padding-bottom: 20px;">
+      <h3 style="padding-bottom: 16px;">★ Omiljene kriptovalute</h3>
+      <div class="fav-grid" id="fav-grid" style="padding: 0 20px 20px;">
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sell-modal-overlay" id="sell-overlay">
+    <div class="sell-modal">
+      <button class="close-sell" onclick="closeSellModal()">✕</button>
+      <h3>Prodaj <span id="sell-coin-name"></span></h3>
+      <div class="form-group">
+        <label>Iznos u USD (max: <span id="sell-max"></span>)</label>
+        <input type="number" id="sell-amount" placeholder="0.00" step="any" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Količina coina</label>
+        <input type="text" id="sell-estimate" readonly placeholder="0.000000" style="color: var(--green);" />
+      </div>
+      <div class="form-error" id="sell-error"></div>
+      <div class="trade-success" id="sell-success"></div>
+      <button class="btn-submit" id="sell-confirm-btn" onclick="confirmSell()" style="background: var(--red);">Potvrdi prodaju</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">⬡ CryptoTracker</div>
+      <div class="footer-links">
+        <a href="index.html">Tržište</a>
+        <a href="about.html">O nama</a>
+        <a href="login.html">Prijava</a>
+        <a href="register.html">Registracija</a>
+      </div>
+      <div class="footer-copy">© 2026 CryptoTracker · Student projekat · Web dizajn</div>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    
+    function loadTheme() {
+      if (localStorage.getItem("theme") === "light") document.body.classList.add("light");
+      updateThemeButton();
+    }
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+      updateThemeButton();
+    }
+    function updateThemeButton() {
+      var btn = document.getElementById("theme-btn");
+      if (btn) btn.textContent = document.body.classList.contains("light") ? "🌙" : "☀️";
+    }
+
+    
+    var API_KEY = "CG-46GpGMZA3jMqY9zEZf6drx7y";
+    var livePrices = {};
+    var sellCoinId = null;
+    var sellCoinPrice = null;
+
+    function fmt(num, dec) {
+      if (num === null || num === undefined) return "—";
+      return num.toLocaleString("en-US", { minimumFractionDigits: dec || 2, maximumFractionDigits: dec || 2 });
+    }
+    function fmtBig(num) {
+      if (!num) return "—";
+      if (num >= 1e9)  return "$" + (num / 1e9).toFixed(2) + "B";
+      if (num >= 1e6)  return "$" + (num / 1e6).toFixed(2) + "M";
+      if (num >= 1e3)  return "$" + (num / 1e3).toFixed(2) + "K";
+      return "$" + fmt(num);
+    }
+    function fmtPrice(p) {
+      if (!p && p !== 0) return "—";
+      return "$" + (p >= 1
+        ? p.toLocaleString("en-US", { maximumFractionDigits: 2 })
+        : p.toFixed(6));
+    }
+
+    function loadPrices(callback) {
+      var user = getCurrentUser();
+      if (!user || !user.portfolio) { callback(); return; }
+
+      var ids = Object.keys(user.portfolio);
+      if (ids.length === 0) { callback(); return; }
+
+      var url = "https://api.coingecko.com/api/v3/simple/price" +
+        "?ids=" + ids.join(",") +
+        "&vs_currencies=usd" +
+        "&x_cg_demo_api_key=" + API_KEY;
+
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          ids.forEach(function(id) {
+            if (data[id] && data[id].usd) livePrices[id] = data[id].usd;
+          });
+          callback();
+        })
+        .catch(function() { callback(); });
+    }
+
+  
+    function loadFavData(callback) {
+      var user = getCurrentUser();
+      if (!user || !user.favorites || user.favorites.length === 0) { callback({}); return; }
+
+      var url = "https://api.coingecko.com/api/v3/coins/markets" +
+        "?vs_currency=usd" +
+        "&ids=" + user.favorites.join(",") +
+        "&order=market_cap_desc" +
+        "&x_cg_demo_api_key=" + API_KEY;
+
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var map = {};
+          data.forEach(function(c) { map[c.id] = c; });
+          callback(map);
+        })
+        .catch(function() { callback({}); });
+    }
+
+
+    function renderPortfolio() {
+      var user = getCurrentUser();
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      var portfolio = user.portfolio || {};
+      var balance = user.balance || 0;
+
+      var totalValue = 0;
+      var totalInvested = 0;
+
+      Object.keys(portfolio).forEach(function(id) {
+        var h = portfolio[id];
+        var price = livePrices[id] || 0;
+        totalValue += h.amount * price;
+        totalInvested += h.invested || 0;
+      });
+
+      var pnl = totalValue - totalInvested;
+      var pnlPct = totalInvested > 0 ? (pnl / totalInvested) * 100 : 0;
+      var pnlClass = pnl >= 0 ? "green" : "red";
+      var pnlSign = pnl >= 0 ? "+" : "";
+
+      document.getElementById("summary-balance").textContent = "$" + fmt(balance);
+      document.getElementById("summary-value").textContent = "$" + fmt(totalValue);
+      document.getElementById("summary-invested").textContent = "$" + fmt(totalInvested);
+
+      var pnlEl = document.getElementById("summary-pnl");
+      pnlEl.textContent = pnlSign + "$" + fmt(Math.abs(pnl));
+      pnlEl.style.color = pnl >= 0 ? "var(--green)" : "var(--red)";
+
+      document.getElementById("summary-pnl-pct").textContent =
+        pnlSign + pnlPct.toFixed(2) + "% ukupno";
+
+      // --- Tabela holdinga ---
+      var tbody = document.getElementById("portfolio-tbody");
+      var keys = Object.keys(portfolio);
+
+      if (keys.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="table-loading">' +
+          '📭 Još nisi kupio nijednu kriptovalutu. ' +
+          '<a href="index.html" style="color:var(--accent)">Idi na tržište →</a>' +
+          '</td></tr>';
+      } else {
+        tbody.innerHTML = "";
+        keys.forEach(function(id) {
+          var h = portfolio[id];
+          var price = livePrices[id] || 0;
+          var value = h.amount * price;
+          var pnlRow = value - (h.invested || 0);
+          var pnlRowSign = pnlRow >= 0 ? "+" : "";
+          var pnlColor = pnlRow >= 0 ? "var(--green)" : "var(--red)";
+
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><strong>' + (h.name || id) + '</strong><br/>' +
+              '<span style="font-size:0.72rem;color:var(--text3);text-transform:uppercase;">' + (h.symbol || "") + '</span>' +
+            '</td>' +
+            '<td>' + h.amount.toFixed(6) + '</td>' +
+            '<td>' + fmtPrice(h.avgBuy) + '</td>' +
+            '<td>' + fmtPrice(price) + '</td>' +
+            '<td><strong>' + fmtPrice(value) + '</strong></td>' +
+            '<td style="color:' + pnlColor + ';font-weight:700;">' +
+              pnlRowSign + '$' + fmt(Math.abs(pnlRow)) +
+            '</td>' +
+            '<td>' +
+              '<button class="btn-sell-sm" onclick="openSellModal(\'' + id + '\', \'' + (h.name || id) + '\', ' + price + ', ' + h.amount + ')">Prodaj</button>' +
+            '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      loadFavData(function(favMap) {
+        var favGrid = document.getElementById("fav-grid");
+        var user2 = getCurrentUser();
+        var favs = user2 ? (user2.favorites || []) : [];
+
+        if (favs.length === 0) {
+          favGrid.innerHTML =
+            '<p style="color:var(--text3);font-size:0.85rem;padding:4px 0;">' +
+            'Nemaš sačuvanih favorita. Idi na <a href="index.html" style="color:var(--accent)">tržište</a> i klikni ☆.' +
+            '</p>';
+          return;
+        }
+
+        favGrid.innerHTML = "";
+        favs.forEach(function(id) {
+          var coin = favMap[id];
+          var card = document.createElement("div");
+          card.className = "fav-card";
+          card.onclick = function() { window.location.href = "coin.html?id=" + id; };
+
+          if (coin) {
+            var change = coin.price_change_percentage_24h;
+            var changeColor = (change >= 0) ? "var(--green)" : "var(--red)";
+            var changeSign = (change >= 0) ? "+" : "";
+            card.innerHTML =
+              '<img src="' + coin.image + '" alt="' + coin.name + '" />' +
+              '<div>' +
+                '<div class="fav-card-name">' + coin.name + '</div>' +
+                '<div class="fav-card-sym">' + coin.symbol.toUpperCase() + '</div>' +
+                '<div style="font-size:0.78rem;margin-top:4px;font-weight:700;color:' + changeColor + ';">' +
+                  changeSign + (change ? change.toFixed(2) : "0.00") + '%' +
+                '</div>' +
+              '</div>';
+          } else {
+            card.innerHTML =
+              '<div style="font-size:1.5rem;">🪙</div>' +
+              '<div>' +
+                '<div class="fav-card-name">' + id + '</div>' +
+                '<div class="fav-card-sym" style="color:var(--text3);">Učitavanje...</div>' +
+              '</div>';
+          }
+          favGrid.appendChild(card);
+        });
+      });
+    }
+
+    function openSellModal(id, name, price, maxAmount) {
+      sellCoinId = id;
+      sellCoinPrice = price;
+
+      var maxUsd = maxAmount * price;
+
+      document.getElementById("sell-coin-name").textContent = name;
+      document.getElementById("sell-max").textContent = "$" + maxUsd.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      document.getElementById("sell-amount").value = "";
+      document.getElementById("sell-estimate").value = "";
+      document.getElementById("sell-error").style.display = "none";
+      document.getElementById("sell-error").textContent = "";
+      document.getElementById("sell-overlay").classList.add("active");
+
+      document.getElementById("sell-amount").oninput = function() {
+        var usd = parseFloat(this.value) || 0;
+        document.getElementById("sell-estimate").value = usd > 0 ? (usd / price).toFixed(6) : "";
+      };
+    }
+
+    function closeSellModal() {
+      document.getElementById("sell-overlay").classList.remove("active");
+      document.getElementById("sell-confirm-btn").style.display = "";
+      document.getElementById("sell-success").style.display = "none";
+      sellCoinId = null;
+      sellCoinPrice = null;
+    }
+
+    function confirmSell() {
+      var usd = parseFloat(document.getElementById("sell-amount").value);
+      var errEl = document.getElementById("sell-error");
+      var sucEl = document.getElementById("sell-success");
+
+      errEl.style.display = "none";
+      sucEl.style.display = "none";
+
+      if (!usd || usd <= 0) {
+        errEl.textContent = "Unesite ispravan iznos u USD.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      var coinAmt = usd / sellCoinPrice;
+      var result = sellCoin(sellCoinId, sellCoinPrice, coinAmt);
+
+      if (!result.ok) {
+        errEl.textContent = result.msg;
+        errEl.style.display = "block";
+        return;
+      }
+
+      document.getElementById("sell-amount").value = "";
+      document.getElementById("sell-estimate").value = "";
+      document.getElementById("sell-confirm-btn").style.display = "none";
+      sucEl.textContent = "Uspješno ste prodali za $" + result.earned.toFixed(2) + "!";
+      sucEl.style.display = "block";
+
+      
+      setTimeout(function() {
+        closeSellModal();
+        renderPortfolio();
+      }, 2000);
+    }
+
+    document.getElementById("sell-overlay").addEventListener("click", function(e) {
+      if (e.target === this) closeSellModal();
+    });
+
+    
+    requireAuth();
+    loadTheme();
+    renderAuthHeader();
+
+    var user = getCurrentUser();
+    if (!user) {
+      window.location.href = "register.html";
+    } else {
+      loadPrices(renderPortfolio);
+    }
+  </script>
+</body>
+</html>

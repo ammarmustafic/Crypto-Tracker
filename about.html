@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O nama — CryptoTracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="nav-logo">⬡ CryptoTracker</a>
+      <nav class="nav-links-main">
+        <a href="index.html" class="nav-link">Tržište</a>
+        <a href="about.html" class="nav-link active">O nama</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      <div id="auth-header"></div>
+    </div>
+  </header>
+
+  <section class="about-hero">
+    <h1>O CryptoTracker projektu</h1>
+    <p>
+      CryptoTracker je studentski projekat iz predmeta Veb dizajn — platforma za praćenje
+      kripto tržišta uživo, uz mogućnost demo trgovanja sa virtuelnim sredstvima,
+      bez ikakvog rizika i pravog novca.
+    </p>
+  </section>
+
+  <div class="about-content">
+
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-card-icon">📊</div>
+        <h3>Podaci uživo</h3>
+        <p>
+          Cene, grafici, tržišna kapitalizacija i volumen za top 20 kriptovaluta
+          preuzimaju se direktno sa CoinGecko API-ja, u realnom vremenu.
+        </p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">💰</div>
+        <h3>Demo trgovanje</h3>
+        <p>
+          Svaki novi korisnik dobija $10,000 virtuelnih sredstava i može da kupuje
+          i prodaje kriptovalute kako bi vežbao trgovačke strategije bez rizika.
+        </p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">⭐</div>
+        <h3>Favoriti i portfolio</h3>
+        <p>
+          Sačuvajte omiljene kriptovalute za brz pristup i pratite svoj portfolio,
+          ulaganja i prinos na jednom mestu.
+        </p>
+      </div>
+    </div>
+
+ 
+
+    <div class="contact-section">
+      <h2>Kontakt</h2>
+      <div class="contact-grid">
+
+        <div class="contact-info">
+          <div class="contact-item">
+            <div class="contact-item-icon">📧</div>
+            <div>
+              <div class="contact-item-label">Email</div>
+              <div class="contact-item-val">mustaficammar0@gmail.com</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🏫</div>
+            <div>
+              <div class="contact-item-label">Fakultet / Predmet</div>
+              <div class="contact-item-val">DUNP — Veb dizajn</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">📍</div>
+            <div>
+              <div class="contact-item-label">Lokacija</div>
+              <div class="contact-item-val">Novi Pazar, Srbija</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🐙</div>
+            <div>
+              <div class="contact-item-label">GitHub</div>
+              <div class="contact-item-val"><a href="https://github.com/ammarmustafic" target="_blank">github.com/ammarmustafic</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form">
+          <div class="form-success" id="contact-success">✅ Poruka je poslata. Hvala!</div>
+          <form id="contact-form-el">
+            <div class="form-group">
+              <label for="contact-name">Ime</label>
+              <input type="text" id="contact-name" placeholder="Vaše ime" required />
+            </div>
+            <div class="form-group">
+              <label for="contact-email">Email</label>
+              <input type="email" id="contact-email" placeholder="ime@email.com" required />
+            </div>
+            <div class="form-group">
+              <label for="contact-message">Poruka</label>
+              <textarea id="contact-message" placeholder="Napišite poruku..." required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Pošalji poruku</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-logo">⬡ CryptoTracker</div>
+      <div class="footer-links">
+        <a href="index.html">Tržište</a>
+        <a href="about.html">O nama</a>
+        <a href="login.html">Prijava</a>
+        <a href="register.html">Registracija</a>
+      </div>
+      <div class="footer-copy">© 2026 CryptoTracker · Student projekat · Web dizajn</div>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    function loadTheme() {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light") document.body.classList.add("light");
+      updateThemeButton();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      var btn = document.getElementById("theme-btn");
+      if (!btn) return;
+      btn.textContent = document.body.classList.contains("light") ? "🌙" : "☀️";
+    }
+
+    requireAuth();
+    loadTheme();
+    renderAuthHeader();
+
+    document.getElementById("contact-form-el").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var successBox = document.getElementById("contact-success");
+      successBox.style.display = "block";
+      this.reset();
+      setTimeout(function() { successBox.style.display = "none"; }, 3000);
+    });
+  </script>
+</body>
+</html>
